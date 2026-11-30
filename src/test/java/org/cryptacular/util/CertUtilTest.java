@@ -370,7 +370,7 @@ public class CertUtilTest
     }
   }
 
-  @Test(dataProvider = "entity-certificate")
+  @Test(dataProvider = "entity-certificate", groups = "bc-fips-error")
   public void testFindEntityCertificate(
     final PrivateKey key,
     final X509Certificate[] candidates,

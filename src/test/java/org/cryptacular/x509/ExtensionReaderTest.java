@@ -290,7 +290,7 @@ public class ExtensionReaderTest
     throws Exception
   {
     final AuthorityKeyIdentifier keyId = new ExtensionReader(cert).readAuthorityKeyIdentifier();
-    assertThat(CodecUtil.hex(keyId.getKeyIdentifierOctets(), true).toUpperCase()).isEqualTo(expected);
+    assertThat(CodecUtil.hex(keyId.getKeyIdentifier(), true).toUpperCase()).isEqualTo(expected);
   }
 
   @Test(dataProvider = "key-usage")
