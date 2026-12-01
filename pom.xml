@@ -290,6 +290,7 @@
                   <value>${testng.verbosity}</value>
                 </property>
               </properties>
+              <!-- exclude tests that fail with the BCFIPS provider due to API incompatibilities -->
               <excludedGroups>bc-fips-error</excludedGroups>
               <excludes>
                 <exclude>org.cryptacular.CiphertextHeaderTest</exclude>
