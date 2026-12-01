@@ -12,6 +12,7 @@ import java.security.spec.InvalidParameterSpecException;
 import org.bouncycastle.asn1.x9.ECNamedCurveTable;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.cryptacular.CryptUtil;
+import org.cryptacular.ProviderUtil;
 
 /**
  * Static factory that generates various types of asymmetric key pairs.
@@ -40,8 +41,7 @@ public final class KeyPairGenerator
       throw new IllegalArgumentException("Bit length must be positive");
     }
     try {
-      final java.security.KeyPairGenerator generator = java.security.KeyPairGenerator.getInstance(
-        "DSA", ProviderUtil.securityProvider());
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("DSA");
       generator.initialize(bitLength, random);
       return generator.generateKeyPair();
     } catch (NoSuchAlgorithmException e) {
@@ -65,8 +65,7 @@ public final class KeyPairGenerator
       throw new IllegalArgumentException("Bit length must be positive");
     }
     try {
-      final java.security.KeyPairGenerator generator = java.security.KeyPairGenerator.getInstance(
-        "RSA", ProviderUtil.securityProvider());
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("RSA");
       generator.initialize(bitLength, random);
       return generator.generateKeyPair();
     } catch (NoSuchAlgorithmException e) {
@@ -90,8 +89,7 @@ public final class KeyPairGenerator
       throw new IllegalArgumentException("Bit length must be positive");
     }
     try {
-      final java.security.KeyPairGenerator generator = java.security.KeyPairGenerator.getInstance(
-        "EC", ProviderUtil.securityProvider());
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("EC");
       generator.initialize(bitLength, random);
       return generator.generateKeyPair();
     } catch (NoSuchAlgorithmException e) {
@@ -117,9 +115,8 @@ public final class KeyPairGenerator
       throw new IllegalArgumentException("Invalid EC curve " + namedCurve);
     }
     try {
-      final java.security.KeyPairGenerator generator = java.security.KeyPairGenerator.getInstance(
-        "EC", ProviderUtil.securityProvider());
-      final AlgorithmParameters algParams = AlgorithmParameters.getInstance("EC", ProviderUtil.securityProvider());
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("EC");
+      final AlgorithmParameters algParams = ProviderUtil.newAlgorithmParameters("EC");
       algParams.init(x9Params.getEncoded());
       generator.initialize(algParams.getParameterSpec(ECParameterSpec.class), random);
       return generator.generateKeyPair();
