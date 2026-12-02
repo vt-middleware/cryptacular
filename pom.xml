@@ -75,6 +75,18 @@
       <version>${bc.version}</version>
     </dependency>
     <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bc-fips</artifactId>
+      <version>2.1.3</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.bouncycastle</groupId>
+      <artifactId>bcpkix-fips</artifactId>
+      <version>2.1.13</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
       <groupId>org.testng</groupId>
       <artifactId>testng</artifactId>
       <version>7.12.0</version>
@@ -240,15 +252,75 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <version>3.5.5</version>
-        <configuration>
-          <threadCount>10</threadCount>
-          <properties>
-            <property>
-              <name>surefire.testng.verbose</name>
-              <value>${testng.verbosity}</value>
-            </property>
-          </properties>
-        </configuration>
+        <executions>
+          <execution>
+            <id>bc-prov-test</id>
+            <phase>test</phase>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <reportsDirectory>${project.build.directory}/surefire-reports-bc-prov</reportsDirectory>
+              <threadCount>10</threadCount>
+              <properties>
+                <property>
+                  <name>surefire.testng.verbose</name>
+                  <value>${testng.verbosity}</value>
+                </property>
+              </properties>
+              <classpathDependencyExcludes>
+                <classpathDependencyExclude>org.bouncycastle:bc-fips</classpathDependencyExclude>
+                <classpathDependencyExclude>org.bouncycastle:bcpkix-fips</classpathDependencyExclude>
+              </classpathDependencyExcludes>
+            </configuration>
+          </execution>
+          <execution>
+            <id>bc-fips-test</id>
+            <phase>test</phase>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <argLine>-Dorg.cryptacular.securityProvider=BCFIPS</argLine>
+              <reportsDirectory>${project.build.directory}/surefire-reports-bc-fips</reportsDirectory>
+              <threadCount>10</threadCount>
+              <properties>
+                <property>
+                  <name>surefire.testng.verbose</name>
+                  <value>${testng.verbosity}</value>
+                </property>
+              </properties>
+              <!-- exclude tests that fail with the BCFIPS provider due to API incompatibilities -->
+              <excludedGroups>bc-fips-error</excludedGroups>
+              <excludes>
+                <exclude>org.cryptacular.CiphertextHeaderTest</exclude>
+                <exclude>org.cryptacular.adapter.WrappedKeyTest</exclude>
+                <exclude>org.cryptacular.bean.AEADBlockCipherBeanTest</exclude>
+                <exclude>org.cryptacular.bean.BCryptHashBeanTest</exclude>
+                <exclude>org.cryptacular.bean.BufferedBlockCipherBeanTest</exclude>
+                <exclude>org.cryptacular.bean.EncodingHashBeanTest</exclude>
+                <exclude>org.cryptacular.bean.PemBasedPrivateKeyFactoryBeanTest</exclude>
+                <exclude>org.cryptacular.bean.PemBasedPublicKeyFactoryBeanTest</exclude>
+                <exclude>org.cryptacular.bean.ResourceBasedPrivateKeyFactoryBeanTest</exclude>
+                <exclude>org.cryptacular.bean.ResourceBasedPublicKeyFactoryBeanTest</exclude>
+                <exclude>org.cryptacular.bean.SimpleHashBeanTest</exclude>
+                <exclude>org.cryptacular.codec.Base64DecoderTest</exclude>
+                <exclude>org.cryptacular.codec.Base64EncoderTest</exclude>
+                <exclude>org.cryptacular.generator.AESP12GeneratorTest</exclude>
+                <exclude>org.cryptacular.generator.HOTPGeneratorTest</exclude>
+                <exclude>org.cryptacular.generator.LegacyP12GeneratorTest</exclude>
+                <exclude>org.cryptacular.generator.TOTPGeneratorTest</exclude>
+                <exclude>org.cryptacular.generator.sp80038a.BigIntegerCounterNonceTest</exclude>
+                <exclude>org.cryptacular.util.CsrUtilTest</exclude>
+                <exclude>org.cryptacular.util.KeyPairUtilTest</exclude>
+              </excludes>
+              <classpathDependencyExcludes>
+                <classpathDependencyExclude>org.bouncycastle:bcprov-jdk18on</classpathDependencyExclude>
+                <classpathDependencyExclude>org.bouncycastle:bcpkix-jdk18on</classpathDependencyExclude>
+              </classpathDependencyExcludes>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>com.github.siom79.japicmp</groupId>

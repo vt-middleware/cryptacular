@@ -32,14 +32,7 @@ public class WrappedKeyTest
       new Object[][] {
         {"DSA", KEY_PATH + "dsa-pub.der", KEY_PATH + "dsa-pkcs8-nopass.der", },
         {"RSA", KEY_PATH + "rsa-pub.der", KEY_PATH + "rsa-pkcs8-nopass.der", },
-        // TODO: enable once BC gets support for writing EC named curves
-        // As of bcprov 1.50 only raw EC params can be written
-        // SunJCE only understands named curves
-        // {
-        // "EC",
-        // KEY_PATH + "ec-prime256v1-named-pub.der",
-        // KEY_PATH + "ec-pkcs8-prime256v1-named-nopass.der",
-        // },
+        {"EC", KEY_PATH + "ec-prime256v1-named-pub.der", KEY_PATH + "ec-pkcs8-prime256v1-named-nopass.der", },
       };
   }
 

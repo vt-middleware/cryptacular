@@ -1,11 +1,18 @@
 /* See LICENSE for licensing and NOTICE for copyright. */
 package org.cryptacular.generator;
 
+import java.io.IOException;
+import java.security.AlgorithmParameters;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.KeyPair;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import org.bouncycastle.jce.spec.ECNamedCurveGenParameterSpec;
+import java.security.spec.ECParameterSpec;
+import java.security.spec.InvalidParameterSpecException;
+import org.bouncycastle.asn1.x9.ECNamedCurveTable;
+import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.cryptacular.CryptUtil;
+import org.cryptacular.ProviderUtil;
 
 /**
  * Static factory that generates various types of asymmetric key pairs.
@@ -33,10 +40,13 @@ public final class KeyPairGenerator
     if (bitLength < 1) {
       throw new IllegalArgumentException("Bit length must be positive");
     }
-    final org.bouncycastle.jcajce.provider.asymmetric.dsa.KeyPairGeneratorSpi generator =
-      new org.bouncycastle.jcajce.provider.asymmetric.dsa.KeyPairGeneratorSpi();
-    generator.initialize(bitLength, random);
-    return generator.generateKeyPair();
+    try {
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("DSA");
+      generator.initialize(bitLength, random);
+      return generator.generateKeyPair();
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("DSA algorithm not available", e);
+    }
   }
 
 
@@ -54,10 +64,13 @@ public final class KeyPairGenerator
     if (bitLength < 1) {
       throw new IllegalArgumentException("Bit length must be positive");
     }
-    final org.bouncycastle.jcajce.provider.asymmetric.rsa.KeyPairGeneratorSpi generator =
-      new org.bouncycastle.jcajce.provider.asymmetric.rsa.KeyPairGeneratorSpi();
-    generator.initialize(bitLength, random);
-    return generator.generateKeyPair();
+    try {
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("RSA");
+      generator.initialize(bitLength, random);
+      return generator.generateKeyPair();
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("RSA algorithm not available", e);
+    }
   }
 
 
@@ -75,10 +88,13 @@ public final class KeyPairGenerator
     if (bitLength < 1) {
       throw new IllegalArgumentException("Bit length must be positive");
     }
-    final org.bouncycastle.jcajce.provider.asymmetric.ec.KeyPairGeneratorSpi.EC generator =
-      new org.bouncycastle.jcajce.provider.asymmetric.ec.KeyPairGeneratorSpi.EC();
-    generator.initialize(bitLength, random);
-    return generator.generateKeyPair();
+    try {
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("EC");
+      generator.initialize(bitLength, random);
+      return generator.generateKeyPair();
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("EC algorithm not available", e);
+    }
   }
 
 
@@ -94,13 +110,22 @@ public final class KeyPairGenerator
   {
     CryptUtil.assertNotNullArg(random, "Secure random cannot be null");
     CryptUtil.assertNotNullArg(namedCurve, "Named curve cannot be null");
-    final org.bouncycastle.jcajce.provider.asymmetric.ec.KeyPairGeneratorSpi.EC generator =
-      new org.bouncycastle.jcajce.provider.asymmetric.ec.KeyPairGeneratorSpi.EC();
-    try {
-      generator.initialize(new ECNamedCurveGenParameterSpec(namedCurve), random);
-    } catch (InvalidAlgorithmParameterException e) {
-      throw new IllegalArgumentException("Invalid EC curve " + namedCurve, e);
+    final X9ECParameters x9Params = ECNamedCurveTable.getByName(namedCurve);
+    if (x9Params == null) {
+      throw new IllegalArgumentException("Invalid EC curve " + namedCurve);
     }
-    return generator.generateKeyPair();
+    try {
+      final java.security.KeyPairGenerator generator = ProviderUtil.newKeyPairGenerator("EC");
+      final AlgorithmParameters algParams = ProviderUtil.newAlgorithmParameters("EC");
+      algParams.init(x9Params.getEncoded());
+      generator.initialize(algParams.getParameterSpec(ECParameterSpec.class), random);
+      return generator.generateKeyPair();
+    } catch (NoSuchAlgorithmException e) {
+      throw new IllegalStateException("EC algorithm not available", e);
+    } catch (InvalidAlgorithmParameterException | InvalidParameterSpecException e) {
+      throw new IllegalArgumentException("Invalid EC curve " + namedCurve, e);
+    } catch (IOException e) {
+      throw new IllegalStateException("EC algorithm encoding error", e);
+    }
   }
 }
