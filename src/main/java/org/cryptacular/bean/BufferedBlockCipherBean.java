@@ -59,7 +59,7 @@ public class BufferedBlockCipherBean extends AbstractBlockCipherBean
     final BufferedBlockCipher cipher = blockCipherSpec.newInstance();
     CipherParameters params = new KeyParameter(lookupKey(header.getKeyName()).getEncoded());
     final String algName = cipher.getUnderlyingCipher().getAlgorithmName();
-    if (algName.endsWith("CBC") || algName.endsWith("OFB") || algName.endsWith("CFB")) {
+    if (algName.contains("/CBC") || algName.contains("/OFB") || algName.contains("/CFB")) {
       params = new ParametersWithIV(params, header.getNonce());
     }
     cipher.init(mode, params);

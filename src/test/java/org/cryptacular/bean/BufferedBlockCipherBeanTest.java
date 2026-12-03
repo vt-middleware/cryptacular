@@ -6,6 +6,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.math.BigInteger;
 import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.UnrecoverableKeyException;
+import java.util.Arrays;
+import javax.crypto.SecretKey;
+import org.cryptacular.CiphertextHeader;
 import org.cryptacular.FailListener;
 import org.cryptacular.generator.Nonce;
 import org.cryptacular.generator.sp80038a.BigIntegerCounterNonce;
@@ -14,6 +20,7 @@ import org.cryptacular.generator.sp80038a.RBGNonce;
 import org.cryptacular.io.FileResource;
 import org.cryptacular.spec.BufferedBlockCipherSpec;
 import org.cryptacular.util.ByteUtil;
+import org.cryptacular.util.CipherUtil;
 import org.cryptacular.util.StreamUtil;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Listeners;
@@ -119,10 +126,39 @@ public class BufferedBlockCipherBeanTest
     assertThat(ByteUtil.toString(finalOut.toByteArray())).isEqualTo(ByteUtil.toString(StreamUtil.readAll(path)));
   }
 
+  @Test(dataProvider = "test-arrays")
+  public void testMultipleEncryptions(final String input, final String cipherSpecString, final Nonce nonce)
+    throws Exception
+  {
+    final BufferedBlockCipherSpec cipherSpec = BufferedBlockCipherSpec.parse(cipherSpecString);
+    final BufferedBlockCipherBean cipherBean = new BufferedBlockCipherBean(
+      cipherSpec, getTestKeyStore(), "vtcrypt", "vtcrypt", nonce);
+    final byte[] cipherTextWithHeader1 = cipherBean.encrypt(ByteUtil.toBytes(input));
+    final byte[] cipherTextWithHeader2 = cipherBean.encrypt(ByteUtil.toBytes(input));
+    final CiphertextHeader header1 = CipherUtil.decodeHeader(
+      cipherTextWithHeader1, BufferedBlockCipherBeanTest::getSecretKey);
+    final CiphertextHeader header2 = CipherUtil.decodeHeader(
+      cipherTextWithHeader2, BufferedBlockCipherBeanTest::getSecretKey);
+    final byte[] cipherText1 = Arrays.copyOfRange(
+      cipherTextWithHeader1, header1.encode().length, cipherTextWithHeader1.length);
+    final byte[] cipherText2 = Arrays.copyOfRange(
+      cipherTextWithHeader2, header2.encode().length, cipherTextWithHeader2.length);
+    assertThat(cipherText1).isNotEqualTo(cipherText2);
+  }
+
   private static KeyStore getTestKeyStore()
   {
     final KeyStoreFactoryBean bean = new KeyStoreFactoryBean(
       new FileResource(new File("src/test/resources/keystores/cipher-bean.jceks")), "JCEKS", "vtcrypt");
     return bean.newInstance();
+  }
+
+  private static SecretKey getSecretKey(final String alias) {
+    final KeyStore store = getTestKeyStore();
+    try {
+      return (SecretKey) store.getKey(alias, "vtcrypt".toCharArray());
+    } catch (KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
+      throw new RuntimeException("Error loading secret key " + alias, e);
+    }
   }
 }
