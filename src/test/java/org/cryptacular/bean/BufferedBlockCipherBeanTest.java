@@ -153,7 +153,8 @@ public class BufferedBlockCipherBeanTest
     return bean.newInstance();
   }
 
-  private static SecretKey getSecretKey(final String alias) {
+  private static SecretKey getSecretKey(final String alias)
+  {
     final KeyStore store = getTestKeyStore();
     try {
       return (SecretKey) store.getKey(alias, "vtcrypt".toCharArray());
