@@ -292,7 +292,8 @@ public final class ByteUtil
 
 
   /**
-   * Converts a byte buffer into a byte array.
+   * Converts a byte buffer into a byte array. This method may return the underlying buffer array if it is backed by a
+   * byte array. The state of the supplied buffer may or may not be modified by this method.
    *
    * @param  buffer  Byte buffer to convert.
    *

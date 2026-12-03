@@ -91,7 +91,7 @@ public class SSHPublicKeyDecoder
       CryptUtil.assertNotNullArgOr(
         pubData,
         String::isEmpty,
-        "Public data cannot be null or empty").trim().split("\\s+", 2);
+        "Public data cannot be null or empty").trim().split("\\s+", 3);
     if (tokenized.length < 2) {
       throw new EncodingException("Unsupported SSH public key format");
     }
