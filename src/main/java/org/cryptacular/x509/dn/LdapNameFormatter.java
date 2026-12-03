@@ -70,27 +70,59 @@ public class LdapNameFormatter implements NameFormatter
    */
   private static void escape(final String value, final StringBuilder output)
   {
-    char c = value.charAt(0);
-    if (c == ' ' || c == '#') {
-      output.append(ESCAPE_CHAR);
-    }
-    output.append(c);
-
     final int nmax = value.length() - 1;
-    for (int n = 1; n < nmax; n++) {
-      c = value.charAt(n);
-      if (RESERVED_CHARS.indexOf(c) > -1) {
-        output.append(ESCAPE_CHAR);
+    for (int n = 0; n <= nmax; n++) {
+      final char c = value.charAt(n);
+      if (c <= 0x7F) {
+        if (c < 0x20 || c == 0x7F) {
+          encode(new char[] {c}, output);
+        } else {
+          if (n == 0 && (c == ' ' || c == '#')) {
+            output.append(ESCAPE_CHAR);
+          } else if (n == nmax && c == ' ') {
+            output.append(ESCAPE_CHAR);
+          } else if (RESERVED_CHARS.indexOf(c) > -1) {
+            output.append(ESCAPE_CHAR);
+          }
+          output.append(c);
+        }
+      } else if (n + 1 <= nmax && Character.isSurrogatePair(c, value.charAt(n + 1))) {
+        encode(new char[] {c, value.charAt(++n)}, output);
+      } else {
+        encode(new char[] {c}, output);
       }
-      output.append(c);
     }
-    c = value.charAt(nmax);
-    if (c == ' ') {
-      output.append(ESCAPE_CHAR);
-    }
-    output.append(c);
   }
 
+
+  /**
+   * Appends the given value to the output by converting it to two hex digits prefixed by a backslash.
+   *
+   * @param  value  Value to encode, which may be either one or two characters
+   * @param  output  String builder where encoded value is written.
+   */
+  private static void encode(final char[] value, final StringBuilder output)
+  {
+    if (value.length == 0 || value.length > 2) {
+      throw new IllegalArgumentException("Value must be of length 1 or 2");
+    }
+    final String s;
+    if (value.length == 2) {
+      s = new String(Character.toChars(Character.toCodePoint(value[0], value[1])));
+    } else {
+      s = String.valueOf(value[0]);
+    }
+    final byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+    final CharBuffer out = CharBuffer.allocate(bytes.length * 2);
+    ENCODER.encode(ByteBuffer.wrap(bytes), out);
+    out.flip();
+    if (out.length() % 2 != 0) {
+      throw new IllegalStateException("Hex encode did not produce an even number of characters");
+    }
+    for (int i = 0; i < out.length(); i += 2) {
+      output.append(ESCAPE_CHAR).append(out.get(i)).append(out.get(i + 1));
+    }
+  }
 
   /**
    * Appends the given value to the output using the HEX encoding method described in section 2.4.
