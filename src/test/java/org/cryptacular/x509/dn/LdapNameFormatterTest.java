@@ -70,6 +70,30 @@ public class LdapNameFormatterTest
           CertUtil.readCertificate(CRT_PATH + "unknown-dn-attr.crt").getSubjectX500Principal(),
           "DC=org,DC=example,1.2.3.4.5=#6e6f6e73656e7365,CN=marzipan",
         },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-with-quotes.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=\\\"alice\\\"",
+        },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-starts-with-comma.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=\\,OU=Admins",
+        },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-ends-with-backslash.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=alice\\\\",
+        },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-single-char.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=a",
+        },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-with-non-ascii.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=Lu\\c4\\8di\\c4\\87",
+        },
+        new Object[] {
+          CertUtil.readCertificate(CRT_PATH + "cn-iceland-flag.crt").getSubjectX500Principal(),
+          "DC=org,DC=example,OU=users,CN=Iceland Flag \\f0\\9f\\87\\ae\\f0\\9f\\87\\b8",
+        },
       };
   }
 
