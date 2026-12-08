@@ -24,6 +24,116 @@ public class Base32EncoderTest
     final Base32Encoder unpadded = new Base32Encoder(-1, false);
     return
       new Object[][] {
+        new Object[] {
+          new Base32Encoder(),
+          new byte[0],
+          "",
+        },
+        new Object[] {
+          unpadded,
+          new byte[0],
+          "",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[1],
+          "AA======",
+        },
+        new Object[] {
+          unpadded,
+          new byte[1],
+          "AA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[2],
+          "AAAA====",
+        },
+        new Object[] {
+          unpadded,
+          new byte[2],
+          "AAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[3],
+          "AAAAA===",
+        },
+        new Object[] {
+          unpadded,
+          new byte[3],
+          "AAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[4],
+          "AAAAAAA=",
+        },
+        new Object[] {
+          unpadded,
+          new byte[4],
+          "AAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[5],
+          "AAAAAAAA",
+        },
+        new Object[] {
+          unpadded,
+          new byte[5],
+          "AAAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[6],
+          "AAAAAAAAAA======",
+        },
+        new Object[] {
+          unpadded,
+          new byte[6],
+          "AAAAAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[7],
+          "AAAAAAAAAAAA====",
+        },
+        new Object[] {
+          unpadded,
+          new byte[7],
+          "AAAAAAAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[8],
+          "AAAAAAAAAAAAA===",
+        },
+        new Object[] {
+          unpadded,
+          new byte[8],
+          "AAAAAAAAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[9],
+          "AAAAAAAAAAAAAAA=",
+        },
+        new Object[] {
+          unpadded,
+          new byte[9],
+          "AAAAAAAAAAAAAAA",
+        },
+        new Object[] {
+          new Base32Encoder(),
+          new byte[10],
+          "AAAAAAAAAAAAAAAA",
+        },
+        new Object[] {
+          unpadded,
+          new byte[10],
+          "AAAAAAAAAAAAAAAA",
+        },
         // Multiple of 40 bits
         new Object[] {
           new Base32Encoder(),

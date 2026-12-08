@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.Reader;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
+import org.cryptacular.EncodingException;
 import org.cryptacular.FailListener;
 import org.cryptacular.util.ByteUtil;
 import org.cryptacular.util.CodecUtil;
@@ -29,6 +30,61 @@ public class Base64DecoderTest
   {
     return
       new Object[][] {
+        new Object[] {
+          new Base64Decoder(),
+          "",
+          new byte[0],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AA",
+          new byte[1],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAA",
+          new byte[2],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAA",
+          new byte[3],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAA",
+          new byte[4],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAA",
+          new byte[5],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAA",
+          new byte[6],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAAAA",
+          new byte[7],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAAAAA",
+          new byte[8],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAAAAAA",
+          new byte[9],
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAAAAAAAA",
+          new byte[10],
+        },
         new Object[] {
           new Base64Decoder(),
           "QWJsZSB3YXMgSSBlcmUgSSBzYXcgZWxiYQ==",
@@ -75,6 +131,55 @@ public class Base64DecoderTest
   }
 
 
+  @DataProvider(name = "invalid-data")
+  public Object[][] getInvalidData()
+  {
+    return
+      new Object[][] {
+        new Object[] {
+          new Base64Decoder(),
+          "A",
+          "Buffer overflow",
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAA",
+          "Buffer overflow",
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "AAAAAAAAA",
+          "Buffer overflow",
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "ABabAB-_",
+          "Invalid character: -",
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "ABabAB_-",
+          "Invalid character: _",
+        },
+        new Object[] {
+          new Base64Decoder(true),
+          "ABabAB/+",
+          "Invalid character: /",
+        },
+        new Object[] {
+          new Base64Decoder(true),
+          "ABabAB+/",
+          "Invalid character: +",
+        },
+        new Object[] {
+          new Base64Decoder(),
+          "ABAB!!",
+          "Invalid character: !",
+        },
+      };
+  }
+
+
   @Test(dataProvider = "encoded-data")
   public void testDecode(final Base64Decoder decoder, final String data, final byte[] expected)
     throws Exception
@@ -85,6 +190,21 @@ public class Base64DecoderTest
     decoder.finalize(output);
     output.flip();
     assertThat(ByteUtil.toArray(output)).isEqualTo(expected);
+  }
+
+
+  @Test(dataProvider = "invalid-data")
+  public void testInvalidInput(final Base64Decoder decoder, final String data, final String msg)
+  {
+    final CharBuffer input = CharBuffer.wrap(data);
+    try {
+      final ByteBuffer output = ByteBuffer.allocate(decoder.outputSize(input.length()));
+      decoder.decode(input, output);
+      decoder.finalize(output);
+      fail("Expected an exception");
+    } catch (Exception e) {
+      assertThat(e).isExactlyInstanceOf(EncodingException.class).hasMessage(msg);
+    }
   }
 
 

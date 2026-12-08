@@ -27,8 +27,119 @@ public class Base64EncoderTest
   @DataProvider(name = "byte-data")
   public Object[][] getByteData()
   {
+    final Base64Encoder unpadded = new Base64Encoder(false, -1, false);
     return
       new Object[][] {
+        new Object[] {
+          new Base64Encoder(),
+          new byte[0],
+          "",
+        },
+        new Object[] {
+          unpadded,
+          new byte[0],
+          "",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[1],
+          "AA==",
+        },
+        new Object[] {
+          unpadded,
+          new byte[1],
+          "AA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[2],
+          "AAA=",
+        },
+        new Object[] {
+          unpadded,
+          new byte[2],
+          "AAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[3],
+          "AAAA",
+        },
+        new Object[] {
+          unpadded,
+          new byte[3],
+          "AAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[4],
+          "AAAAAA==",
+        },
+        new Object[] {
+          unpadded,
+          new byte[4],
+          "AAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[5],
+          "AAAAAAA=",
+        },
+        new Object[] {
+          unpadded,
+          new byte[5],
+          "AAAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[6],
+          "AAAAAAAA",
+        },
+        new Object[] {
+          unpadded,
+          new byte[6],
+          "AAAAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[7],
+          "AAAAAAAAAA==",
+        },
+        new Object[] {
+          unpadded,
+          new byte[7],
+          "AAAAAAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[8],
+          "AAAAAAAAAAA=",
+        },
+        new Object[] {
+          unpadded,
+          new byte[8],
+          "AAAAAAAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[9],
+          "AAAAAAAAAAAA",
+        },
+        new Object[] {
+          unpadded,
+          new byte[9],
+          "AAAAAAAAAAAA",
+        },
+        new Object[] {
+          new Base64Encoder(),
+          new byte[10],
+          "AAAAAAAAAAAAAA==",
+        },
+        new Object[] {
+          unpadded,
+          new byte[10],
+          "AAAAAAAAAAAAAA",
+        },
         new Object[] {
           new Base64Encoder(),
           ByteUtil.toBytes("Able was I ere I saw elba"),

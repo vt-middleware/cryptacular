@@ -4,6 +4,7 @@ package org.cryptacular.codec;
 import java.nio.BufferOverflowException;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
+import java.util.Arrays;
 import org.cryptacular.CryptUtil;
 import org.cryptacular.EncodingException;
 
@@ -129,6 +130,7 @@ public abstract class AbstractBaseNDecoder implements Decoder
       throw new IllegalArgumentException("Alphabet must be exactly " + n + " characters long");
     }
     final byte[] decodingTable = new byte[128];
+    Arrays.fill(decodingTable, (byte) -1);
     for (int i = 0; i < n; i++) {
       decodingTable[alphabet.charAt(i)] = (byte) i;
     }
@@ -148,9 +150,12 @@ public abstract class AbstractBaseNDecoder implements Decoder
     long value = 0;
     int shift = getBlockLength();
     for (int i = 0; i < len; i++) {
-      b = decodingTable[block[i] & 0x7F];
+      if (block[i] > 0x7F) {
+        throw new EncodingException("Invalid character: " + block[i]);
+      }
+      b = decodingTable[block[i]];
       if (b < 0) {
-        throw new EncodingException("Invalid character " + block[i]);
+        throw new EncodingException("Invalid character: " + block[i]);
       }
       shift -= getBitsPerChar();
       value |= b << shift;
