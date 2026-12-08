@@ -12,6 +12,7 @@ import java.util.function.Function;
 import javax.crypto.SecretKey;
 import org.bouncycastle.crypto.digests.SHA256Digest;
 import org.bouncycastle.crypto.macs.HMac;
+import org.bouncycastle.crypto.params.KeyParameter;
 import org.cryptacular.util.ByteUtil;
 
 /**
@@ -172,7 +173,7 @@ public class CiphertextHeader
     bb.put((byte) 0);
     bb.put(ByteUtil.toUnsignedByte(nonce.length));
     bb.put(nonce);
-    bb.put(hmac(bb.array(), 0, bb.limit() - HMAC_SIZE));
+    bb.put(hmac(hmacKey, bb.array(), 0, bb.limit() - HMAC_SIZE));
     return bb.array();
   }
 
@@ -297,15 +298,17 @@ public class CiphertextHeader
   /**
    * Generates an HMAC-256 over the given input byte array.
    *
+   * @param  key  HMAC key.
    * @param  input  Input bytes.
    * @param  offset  Starting position in input byte array.
    * @param  length  Number of bytes in input to consume.
    *
    * @return  HMAC as byte array.
    */
-  private static byte[] hmac(final byte[] input, final int offset, final int length)
+  private static byte[] hmac(final SecretKey key, final byte[] input, final int offset, final int length)
   {
     final HMac hmac = new HMac(new SHA256Digest());
+    hmac.init(new KeyParameter(key.getEncoded()));
     final byte[] output = new byte[HMAC_SIZE];
     hmac.update(input, offset, length);
     hmac.doFinal(output, 0);
