@@ -346,7 +346,11 @@ public class CiphertextHeader
   private static byte readByte(final InputStream input)
   {
     try {
-      return (byte) input.read();
+      final int i = input.read();
+      if (i == -1) {
+        throw new IOException("Input did not contain a byte");
+      }
+      return (byte) i;
     } catch (IOException e) {
       throw new StreamException(e);
     }

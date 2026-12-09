@@ -181,8 +181,10 @@ public final class StreamUtil
     final byte[] buffer = new byte[CHUNK_SIZE];
     int count;
     try {
-      while ((count = in.read(buffer)) > 0) {
-        handler.handle(buffer, 0, count, out);
+      while ((count = in.read(buffer)) != -1) {
+        if (count > 0) {
+          handler.handle(buffer, 0, count, out);
+        }
       }
     } catch (IOException e) {
       throw new StreamException(e);

@@ -377,9 +377,11 @@ public final class CipherUtil
     int readLen;
     int writeLen;
     try {
-      while ((readLen = input.read(inBuf)) > 0) {
-        writeLen = cipher.processBytes(inBuf, 0, readLen, outBuf, 0);
-        output.write(outBuf, 0, writeLen);
+      while ((readLen = input.read(inBuf)) != -1) {
+        if (readLen > 0) {
+          writeLen = cipher.processBytes(inBuf, 0, readLen, outBuf, 0);
+          output.write(outBuf, 0, writeLen);
+        }
       }
       writeLen = cipher.doFinal(outBuf, 0);
       output.write(outBuf, 0, writeLen);

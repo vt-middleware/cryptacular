@@ -68,7 +68,14 @@ public final class ByteUtil
   {
     CryptUtil.assertNotNullArg(in, "Input stream cannot be null");
     try {
-      return (in.read() << 24) | ((in.read() & 0xff) << 16) | ((in.read() & 0xff) << 8) | (in.read() & 0xff);
+      final int[] i = new int[4];
+      for (int j = 0; j < i.length; j++) {
+        i[j] = in.read();
+        if (i[j] == -1) {
+          throw new IOException("Input did not contain 4 bytes");
+        }
+      }
+      return (i[0] << 24) | ((i[1] & 0xff) << 16) | ((i[2] & 0xff) << 8) | (i[3] & 0xff);
     } catch (IOException e) {
       throw new StreamException(e);
     }
@@ -106,11 +113,18 @@ public final class ByteUtil
   {
     CryptUtil.assertNotNullArg(in, "Input stream cannot be null");
     try {
+      final int[] i = new int[8];
+      for (int j = 0; j < i.length; j++) {
+        i[j] = in.read();
+        if (i[j] == -1) {
+          throw new IOException("Input did not contain 8 bytes");
+        }
+      }
       return
-        ((long) in.read() << 56) | (((long) in.read() & 0xff) << 48) |
-        (((long) in.read() & 0xff) << 40) | (((long) in.read() & 0xff) << 32) |
-        (((long) in.read() & 0xff) << 24) | (((long) in.read() & 0xff) << 16) |
-        (((long) in.read() & 0xff) << 8) | ((long) in.read() & 0xff);
+        ((long) i[0] << 56) | (((long) i[1] & 0xff) << 48) |
+        (((long) i[2] & 0xff) << 40) | (((long) i[3] & 0xff) << 32) |
+        (((long) i[4] & 0xff) << 24) | (((long) i[5] & 0xff) << 16) |
+        (((long) i[6] & 0xff) << 8) | ((long) i[7] & 0xff);
     } catch (IOException e) {
       throw new StreamException(e);
     }
