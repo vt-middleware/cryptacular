@@ -68,7 +68,11 @@ public final class ByteUtil
   {
     CryptUtil.assertNotNullArg(in, "Input stream cannot be null");
     try {
-      return (in.read() << 24) | ((in.read() & 0xff) << 16) | ((in.read() & 0xff) << 8) | (in.read() & 0xff);
+      final byte[] b = new byte[4];
+      if (in.read(b) < 4) {
+        throw new IOException("Input did not contain 4 bytes");
+      }
+      return toInt(b);
     } catch (IOException e) {
       throw new StreamException(e);
     }
@@ -106,11 +110,11 @@ public final class ByteUtil
   {
     CryptUtil.assertNotNullArg(in, "Input stream cannot be null");
     try {
-      return
-        ((long) in.read() << 56) | (((long) in.read() & 0xff) << 48) |
-        (((long) in.read() & 0xff) << 40) | (((long) in.read() & 0xff) << 32) |
-        (((long) in.read() & 0xff) << 24) | (((long) in.read() & 0xff) << 16) |
-        (((long) in.read() & 0xff) << 8) | ((long) in.read() & 0xff);
+      final byte[] b = new byte[8];
+      if (in.read(b) < 8) {
+        throw new IOException("Input did not contain 8 bytes");
+      }
+      return toLong(b);
     } catch (IOException e) {
       throw new StreamException(e);
     }

@@ -51,7 +51,7 @@ public class DecodingInputStream extends FilterInputStream
   public int read()
     throws IOException
   {
-    return read(new byte[1]);
+    throw new UnsupportedOperationException("reading a single byte is not supported");
   }
 
 

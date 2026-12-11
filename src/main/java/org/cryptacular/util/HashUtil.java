@@ -273,8 +273,10 @@ public final class HashUtil
     final byte[] buffer = new byte[StreamUtil.CHUNK_SIZE];
     int length;
     try {
-      while ((length = in.read(buffer)) > 0) {
-        digest.update(buffer, 0, length);
+      while ((length = in.read(buffer)) != -1) {
+        if (length > 0) {
+          digest.update(buffer, 0, length);
+        }
       }
     } catch (IOException e) {
       throw new StreamException(e);
