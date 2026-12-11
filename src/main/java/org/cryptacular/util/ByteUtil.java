@@ -68,12 +68,9 @@ public final class ByteUtil
   {
     CryptUtil.assertNotNullArg(in, "Input stream cannot be null");
     try {
-      final int[] i = new int[4];
-      for (int j = 0; j < i.length; j++) {
-        i[j] = in.read();
-        if (i[j] == -1) {
-          throw new IOException("Input did not contain 4 bytes");
-        }
+      final byte[] i = new byte[4];
+      if (in.read(i) < 4) {
+        throw new IOException("Input did not contain 4 bytes");
       }
       return (i[0] << 24) | ((i[1] & 0xff) << 16) | ((i[2] & 0xff) << 8) | (i[3] & 0xff);
     } catch (IOException e) {
